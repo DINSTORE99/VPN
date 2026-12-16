@@ -103,7 +103,7 @@ echo -e "   \e[1;32m    WELCOME TO SLOWDNS SETUP $NC"
 echo -e "   ${BLUE}_______________________________$NC"
 echo ""
 read -p "   VERIFIKASI ADMIN :   " host11
-if [[ $host11 = 123@Newbie ]]; then
+if [[ $host11 = 123@dinstore ]]; then
 clear
 ns_domain_cloudflare
 setup_dnstt
