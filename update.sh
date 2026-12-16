@@ -1,9 +1,7 @@
 #!/bin/bash
-dateFromServer=$(curl -v --insecure --silent https://google.com/ 2>&1 | grep Date | sed -e 's/< Date: //')
-biji=`date +"%Y-%m-%d" -d "$dateFromServer"`
-red() { echo -e "\\033[32;1m${*}\\033[0m"; }
-rm -r /usr/local/sbin
-mkdir /usr/local/sbin
+REPO="https://raw.githubusercontent.com/DINSTORE99/VPN/main"
+ERRF="/tmp/update.err"
+rm -f "$ERRF"
 clear
 fun_bar() {
     CMD[0]="$1"
@@ -15,53 +13,60 @@ fun_bar() {
         touch $HOME/fim
     ) >/dev/null 2>&1 &
     tput civis
-    echo -ne "  \033[0;33mPlease Wait Loading \033[1;37m- \033[0;33m["
+    echo -ne "  \033[38;5;46mPlease Wait Loading \033[1;37m- \033[38;5;46m["
     while true; do
         for ((i = 0; i < 18; i++)); do
-            echo -ne "\033[0;32m#"
+            echo -ne "\033[38;5;118m#"
             sleep 0.1s
         done
         [[ -e $HOME/fim ]] && rm $HOME/fim && break
-        echo -e "\033[0;33m]"
+        echo -e "\033[38;5;46m]"
         sleep 1s
         tput cuu1
         tput dl1
-        echo -ne "  \033[0;33mPlease Wait Loading \033[1;37m- \033[0;33m["
+        echo -ne "  \033[38;5;46mPlease Wait Loading \033[1;37m- \033[38;5;46m["
     done
-    echo -e "\033[0;33m]\033[1;37m -\033[1;32m OK !\033[1;37m"
+    echo -e "\033[38;5;46m]\033[1;37m -\033[1;32m OK !\033[1;37m"
     tput cnorm
 }
 res1() {
-   cd
-    wget https://raw.githubusercontent.com/DINSTORE99/VPN/main/Cdy/menu.zip
-    wget -q -O /usr/bin/enc "https://raw.githubusercontent.com/DINSTORE99/VPN/main/Enc/encrypt" ; chmod +x /usr/bin/enc
-    7z x -pas123@Newbie menu.zip
+    local TMP
+    command -v 7z >/dev/null 2>&1 || apt-get install -y p7zip-full >/dev/null 2>&1
+    command -v 7z >/dev/null 2>&1 || { echo "7z belum terpasang (jalankan: apt install p7zip-full)" > "$ERRF"; return 1; }
+    TMP=$(mktemp -d) || { echo "gagal membuat folder sementara" > "$ERRF"; return 1; }
+    cd "$TMP" || return 1
+    wget -q -O menu.zip "$REPO/Cdy/menu.zip"
+    if [ ! -s menu.zip ]; then echo "gagal mengunduh $REPO/Cdy/menu.zip" > "$ERRF"; cd /; rm -rf "$TMP"; return 1; fi
+    wget -q -O enc.new "$REPO/Enc/encrypt"
+    if [ ! -s enc.new ]; then echo "gagal mengunduh $REPO/Enc/encrypt" > "$ERRF"; cd /; rm -rf "$TMP"; return 1; fi
+    cp -f enc.new /usr/bin/enc; chmod +x /usr/bin/enc
+    7z x -pas123@Newbie -y menu.zip >/dev/null 2>&1
+    if [ ! -d menu ]; then echo "gagal membuka menu.zip (password salah atau file rusak)" > "$ERRF"; cd /; rm -rf "$TMP"; return 1; fi
     chmod +x menu/*
     enc menu/*
-    mv menu/* /usr/local/sbin
-    rm -rf menu
-    rm -rf menu.zip
-    rm -rf *.sh*
-    rm -rf /usr/local/sbin/*~
-    rm -rf /usr/local/sbin/gz*
-    rm -rf /usr/local/sbin/*.bak
-    rm -rf /usr/local/sbin/m-noobz
-    wget -O m-noobz "https://raw.githubusercontent.com/DINSTORE99/VPN/main/Cfg/m-noobz"
-    cp m-noobz /usr/local/sbin
-    rm m-noobz*
-    chmod +x /usr/local/sbin/m-noobz
+    mkdir -p /usr/local/sbin
+    cp -f menu/* /usr/local/sbin/
+    rm -f /usr/local/sbin/*~ /usr/local/sbin/gz* /usr/local/sbin/*.bak
+    wget -q -O m-noobz "$REPO/Cfg/m-noobz"
+    [ -s m-noobz ] && cp -f m-noobz /usr/local/sbin/m-noobz
+    chmod +x /usr/local/sbin/*
+    cd /
+    rm -rf "$TMP"
 }
-netfilter-persistent
 clear
-echo -e "\033[1;36m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
-echo -e " \e[1;97;101m          UPDATE SCRIPT        \e[0m"
-echo -e "\033[1;36m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
+echo -e "\033[38;5;46m╭─────────────────────────────────────────────────╮\033[0m"
+echo -e "\033[38;5;46m│\033[0m\033[1;97m                 UPDATE SCRIPT                   \033[0m\033[38;5;46m│\033[0m"
+echo -e "\033[38;5;46m╰─────────────────────────────────────────────────╯\033[0m"
 echo -e ""
-echo -e "  \033[1;91m update script service\033[1;37m"
+echo -e "  \033[1;93m update script service\033[1;37m"
 fun_bar 'res1'
-echo -e "\033[1;36m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
+if [ -s "$ERRF" ]; then
+    echo -e ""
+    echo -e "  \033[91;1mUPDATE GAGAL:\033[0m $(cat "$ERRF")"
+    echo -e "  \033[0;33mMenu yang lama tidak diubah.\033[0m"
+    exit 1
+fi
+echo -e "\033[38;5;46m───────────────────────────────────────────────────\033[0m"
 echo -e ""
 read -n 1 -s -r -p "Press [ Enter ] to back on menu"
 menu
-
-###########- COLOR CODE -##############
