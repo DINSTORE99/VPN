@@ -904,23 +904,6 @@ systemctl restart haproxy
 print_success "Enable Service"
 clear
 }
-
-function install_api(){
-  print_install "Memasang DIN VPN API Dashboard"
-  mkdir -p /tmp/din-vpn-api-install/api/web
-  for f in server.py install-api.sh din-vpn-api.service; do
-    wget -q -O "/tmp/din-vpn-api-install/api/$f" "${REPO}api/$f"
-  done
-  for f in index.html style.css app.js; do
-    wget -q -O "/tmp/din-vpn-api-install/api/web/$f" "${REPO}api/web/$f"
-  done
-  cd /tmp/din-vpn-api-install/api
-  chmod +x install-api.sh
-  ./install-api.sh
-  cd - >/dev/null
-  rm -rf /tmp/din-vpn-api-install
-}
-
 function instal(){
 clear
 first_setup
@@ -944,7 +927,6 @@ ins_Fail2ban
 ins_epro
 ins_restart
 menu
-install_api
 profile
 enable_services
 restart_system
