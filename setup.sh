@@ -76,7 +76,7 @@ MYIP=$(curl -sS ipv4.icanhazip.com)
 echo -e "\e[32mloading...\e[0m"
 clear
 clear
-IZIN=$(curl -sS https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | awk -v ip="$MYIP" '$4==ip {print; exit}')
+IZIN=$(curl -sS https://raw.githubusercontent.com/DINSTORE99/VPN/main/izin/ip | awk -v ip="$MYIP" '$4==ip {print; exit}')
 username=$(echo "$IZIN" | awk '{print $2}')
 exp=$(echo "$IZIN" | awk '{print $3}')
 today=$(date +%Y-%m-%d)
@@ -256,8 +256,8 @@ fi
 }
 clear
 restart_system() {
-USRSC=$(wget -qO- https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | grep $ipsaya | awk '{print $2}')
-EXPSC=$(wget -qO- https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | grep $ipsaya | awk '{print $3}')
+USRSC=$(wget -qO- https://raw.githubusercontent.com/DINSTORE99/VPN/main/izin/ip | grep $ipsaya | awk '{print $2}')
+EXPSC=$(wget -qO- https://raw.githubusercontent.com/DINSTORE99/VPN/main/izin/ip | grep $ipsaya | awk '{print $3}')
 TIMEZONE=$(printf '%(%H:%M:%S)T')
 TEXT="
 <code>────────────────────</code>
