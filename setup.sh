@@ -76,33 +76,23 @@ MYIP=$(curl -sS ipv4.icanhazip.com)
 echo -e "\e[32mloading...\e[0m"
 clear
 clear
-rm -f /usr/bin/user
-username=$(curl https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | grep $MYIP | awk '{print $2}')
+IZIN=$(curl -sS https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | awk -v ip="$MYIP" '$4==ip {print; exit}')
+username=$(echo "$IZIN" | awk '{print $2}')
+exp=$(echo "$IZIN" | awk '{print $3}')
+today=$(date +%Y-%m-%d)
+if [[ -z "$IZIN" ]]; then
+echo -e "${RED}IP $MYIP belum terdaftar. Hubungi admin.${NC}"
+exit 1
+fi
+if [[ "$today" > "$exp" ]]; then
+echo -e "${RED}Izin script expired pada $exp.${NC}"
+exit 1
+fi
 echo "$username" >/usr/bin/user
-expx=$(curl https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | grep $MYIP | awk '{print $3}')
-echo "$expx" >/usr/bin/e
-username=$(cat /usr/bin/user)
-exp=$(cat /usr/bin/e)
-clear
-d1=$(date -d "$valid" +%s)
-d2=$(date -d "$today" +%s)
-certifacate=$(((d1 - d2) / 86400))
-DATE=$(date +'%Y-%m-%d')
-datediff() {
-d1=$(date -d "$1" +%s)
-d2=$(date -d "$2" +%s)
-echo -e "$COLOR1 $NC Expiry In   : $(( (d1 - d2) / 86400 )) Days"
-}
-mai="datediff "$Exp" "$DATE""
+echo "$exp" >/usr/bin/e
 Info="(${green}Active${NC})"
 Error="(${RED}ExpiRED${NC})"
-today=`date -d "0 days" +"%Y-%m-%d"`
-Exp1=$(curl https://raw.githubusercontent.com/DINSTORE99/izin/main/ip | grep $MYIP | awk '{print $4}')
-if [[ $today < $Exp1 ]]; then
 sts="${Info}"
-else
-sts="${Error}"
-fi
 echo -e "\e[32mloading...\e[0m"
 clear
 REPO="https://raw.githubusercontent.com/DINSTORE99/VPN/main/"
@@ -417,7 +407,7 @@ debconf-set-selections <<<"keyboard-configuration keyboard-configuration/variant
 debconf-set-selections <<<"keyboard-configuration keyboard-configuration/variant select English"
 debconf-set-selections <<<"keyboard-configuration keyboard-configuration/xkb-keymap select "
 cd
-cat > /etc/systemd/system/rc-local.service <<-END
+cat > /etc/systemd/system/rc-local.service <<END
 [Unit]
 Description=/etc/rc.local
 ConditionPathExists=/etc/rc.local
@@ -431,7 +421,7 @@ SysVStartPriority=99
 [Install]
 WantedBy=multi-user.target
 END
-cat > /etc/rc.local <<-END
+cat > /etc/rc.local <<END
 exit 0
 END
 chmod +x /etc/rc.local
@@ -804,7 +794,7 @@ rm -rf /usr/local/sbin/*~
 rm -rf /usr/local/sbin/gz*
 rm -rf /usr/local/sbin/*.bak
 rm -rf /usr/local/sbin/m-noobz
-wget https://raw.githubusercontent.com/DINSTORE99/VPN/main/Cfg/m-noobz
+wget https://raw.githubusercontent.com/DINSTORE99/VPN/main/Cfg/m-noobz 
 cp m-noobz /usr/local/sbin
 rm m-noobz*
 chmod +x /usr/local/sbin/m-noobz
