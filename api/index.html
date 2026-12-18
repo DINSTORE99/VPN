@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VPN Panel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232dd4bf'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 10l8 13 8-13' fill='none' stroke='%2306231f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;
+  --bg:#0b1220;--panel:#111a2e;--panel2:#16213a;--line:#22304f;--text:#e6ecf8;--mute:#8fa0c0;
+  --accent:#2dd4bf;--accent2:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;
+  --get:#38bdf8;--post:#34d399;--del:#f87171}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.hide{display:none!important}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;
+  background:radial-gradient(900px 500px at 20% 0%,#12315a55,transparent),radial-gradient(700px 500px at 100% 100%,#0f766e44,transparent),var(--bg)}
+.card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.logo i{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#06231f;font-weight:800;font-style:normal;flex:none}
+.logo b{font-size:18px}.logo small{display:block;color:var(--mute);font-size:12px}
+label{display:block;font-size:12px;color:var(--mute);margin:16px 0 6px}
+.row{display:grid;grid-template-columns:1fr 96px;gap:10px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;resize:vertical;min-height:96px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:0;border-color:transparent}
+input:disabled,select:disabled{opacity:.5}
+.keybox{position:relative}.keybox button{position:absolute;right:6px;top:6px;bottom:6px;background:transparent;border:0;color:var(--mute);font-size:12px;padding:0 10px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04211e;font-weight:700;border:0;border-radius:10px;padding:10px 18px;font-size:14px;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.block{width:100%;margin-top:24px;padding:12px;font-size:15px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
+.btn.ghost:hover{background:var(--panel2);filter:none}
+.btn.danger{background:#f8717122;color:var(--bad);border:1px solid #f8717144}
+.btn.sm{padding:5px 12px;font-size:12.5px;border-radius:8px}
+.hint{margin-top:16px;color:var(--mute);font-size:12px;text-align:center}
+.hint code{color:var(--accent)}
+.err{margin-top:14px;background:#f8717118;border:1px solid #f8717144;color:#fecaca;border-radius:10px;padding:10px 12px;font-size:13px}
+
+/* ---------- app ---------- */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside .logo{margin:0 6px 20px}
+aside a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--mute);font-size:13.5px;text-decoration:none;cursor:pointer}
+aside a:hover{background:#16213a88;color:var(--text)}
+aside a.on{background:var(--panel2);color:var(--text)}
+aside a span{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+aside .sp{flex:1}
+main{padding:24px 28px 40px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.top h1{font-size:20px}
+.top .l{display:flex;align-items:center;gap:12px;min-width:0}
+.menubtn{display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #34d39933;flex:none}
+.dot.off{background:var(--bad);box-shadow:0 0 0 3px #f8717133}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:1.1fr .9fr}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.box h3{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.stat b{display:block;font-size:26px;margin-top:2px}.stat small{color:var(--mute)}
+.svc{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.svc:last-child{border:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;font-size:13px}
+.kv span:nth-child(odd){color:var(--mute)}.kv span:nth-child(even){overflow-wrap:anywhere}
+.mt{margin-top:14px}
+.page{display:none}.page.on{display:block}
+.empty{color:var(--mute);padding:18px 4px;text-align:center}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:0 8px 8px;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}
+td.d{color:var(--mute)}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:620px}
+.tablewrap.flat table{min-width:0}
+.m{display:inline-block;min-width:58px;text-align:center;font-weight:700;font-size:11px;border-radius:6px;padding:3px 0;font-family:ui-monospace,Menlo,monospace}
+.m.get{background:#38bdf822;color:var(--get)}.m.post{background:#34d39922;color:var(--post)}.m.del{background:#f8717122;color:var(--del)}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--panel2);color:var(--mute)}
+.badge.ok{background:#34d39922;color:var(--ok)}.badge.bad{background:#f8717122;color:var(--bad)}.badge.warn{background:#fbbf2422;color:var(--warn)}.badge.info{background:#38bdf822;color:var(--accent2)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input{max-width:280px}.bar .sp{flex:1}
+.cnt{color:var(--mute);font-size:12.5px}
+
+/* kode & respon */
+.try,.res{background:#070d19;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.try{padding:14px;font-size:12px;line-height:1.7;color:#b7c5e2}
+.try pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px;line-height:1.7}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{font-size:12px;padding:4px 10px;border-radius:6px;background:var(--panel2);color:var(--mute);border:0}
+.tabs button.on{background:var(--accent);color:#04211e;font-weight:700}
+.c{color:var(--mute)}.k{color:#2dd4bf}.s{color:#fbbf24}.n{color:#c4b5fd}.b{color:#f9a8d4}
+.rh{display:flex;gap:14px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);flex-wrap:wrap}
+.st{background:#34d39922;color:var(--ok);font-weight:700;border-radius:6px;padding:2px 10px;font-family:ui-monospace,Menlo,monospace}
+.st.warn{background:#fbbf2422;color:var(--warn)}.st.bad{background:#f8717122;color:var(--bad)}
+.rh .r{margin-left:auto;display:flex;gap:6px}
+.rh .r button{background:transparent;border:0;color:var(--accent);font-size:12px;padding:0 4px}
+.res pre{margin:0;padding:14px;font-size:12.5px;line-height:1.65;color:#b7c5e2;white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto}
+
+/* explorer */
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.ep{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:2px;cursor:pointer;border:0;background:transparent;width:100%;text-align:left}
+.ep:hover{background:#16213a88}.ep.on{background:var(--panel2);outline:1px solid var(--accent2)}
+.ep code{overflow:hidden;text-overflow:ellipsis}
+.url{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;margin-bottom:12px}
+.url code{flex:1;font-size:13px;color:var(--text);overflow-wrap:anywhere;min-width:0}
+.hd{font-size:12px;color:var(--mute);margin-bottom:12px;overflow-wrap:anywhere}.hd code{color:var(--accent)}
+.lbl{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 6px}
+.params{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;margin-bottom:12px;font-size:13px;align-items:center}
+.params span{color:var(--mute)}
+.params input{padding:6px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;border-radius:6px}
+.params input[readonly]{opacity:.7}
+.placeholder{padding:28px 14px;color:var(--mute);text-align:center;font-size:13px}
+
+/* form buat akun */
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.form .full{grid-column:1/-1}
+.form .btn,#cBtn{margin-top:20px}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.acc .kvr{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.acc .kvr:last-of-type{border:0}
+.acc .kvr span:first-child{color:var(--mute)}
+.acc .kvr code{overflow-wrap:anywhere;font-size:12.5px}
+.link{background:#070d19;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.link .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.link code{display:block;font-size:12px;color:#b7c5e2;overflow-wrap:anywhere;word-break:break-all;max-height:84px;overflow:auto}
+.cp{background:transparent;border:0;color:var(--accent);font-size:12px;padding:2px 6px;border-radius:6px}
+.cp:hover{background:var(--panel2)}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;width:calc(100% - 32px);max-width:640px;max-height:88vh}
+dialog::backdrop{background:#020617cc}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh b{font-size:15px}.db{padding:14px 18px;overflow:auto;max-height:calc(88vh - 130px)}.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:420px}
+.toast{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;box-shadow:0 10px 30px #0008;max-width:100%}
+.toast.bad{border-color:#f8717166;color:#fecaca}.toast.ok{border-color:#34d39966}
+
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;left:0;top:0;bottom:0;width:240px;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px #000a}
+  body.nav aside{transform:none}
+  .menubtn{display:inline-block}
+  main{padding:16px 16px 40px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.split{grid-template-columns:minmax(0,1fr)}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .pill{font-size:11.5px;padding:5px 10px}
+  .kv{grid-template-columns:90px minmax(0,1fr)}
+  .acc .kvr{grid-template-columns:90px minmax(0,1fr) auto}
+}
+@media(max-width:600px){.hide-sm{display:none}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login" class="view">
+  <div class="login">
+    <form class="card" id="loginForm" autocomplete="off">
+      <div class="logo"><i>V</i><div><b>VPN Panel</b><small>Masuk dengan API key server Anda</small></div></div>
+      <div class="row">
+        <div><label for="lDomain">Domain / IP VPS</label><input id="lDomain" required spellcheck="false" autocapitalize="off" placeholder="vpn.contoh.com"></div>
+        <div><label for="lPort">Port</label><input id="lPort" required inputmode="numeric" placeholder="2096"></div>
+      </div>
+      <label for="lKey">API Key</label>
+      <div class="keybox"><input id="lKey" type="password" required spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="din…"><button type="button" id="lShow" aria-label="Tampilkan key">Lihat</button></div>
+      <div id="lErr" class="err hide" role="alert"></div>
+      <button class="btn block" id="lBtn" type="submit">Masuk</button>
+      <p class="hint">Key dibuat otomatis saat install dan tersimpan di <code>/etc/kyt/api.key</code><br>Lihat dengan perintah <code>apikey</code> di VPS</p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="view">
+<div class="app">
+  <aside id="nav">
+    <div class="logo"><i>V</i><div><b>VPN Panel</b><small id="ver">v1.0</small></div></div>
+    <a data-go="dash"><span></span>Dashboard</a>
+    <a data-go="ep"><span></span>Endpoint API</a>
+    <a data-go="ssh"><span></span>Akun SSH</a>
+    <a data-go="vmess"><span></span>Akun VMess</a>
+    <a data-go="vless"><span></span>Akun VLESS</a>
+    <a data-go="trojan"><span></span>Akun Trojan</a>
+    <a data-go="create"><span></span>Buat akun</a>
+    <div class="sp"></div>
+    <a id="logout"><span></span>Keluar</a>
+  </aside>
+  <main>
+    <div class="top">
+      <div class="l"><button class="menubtn" id="menubtn" aria-label="Menu">☰</button><h1 id="title">Dashboard</h1></div>
+      <span class="pill"><i class="dot" id="conDot"></i><span class="mono" id="conTxt"></span></span>
+    </div>
+
+    <!-- Dashboard -->
+    <section class="page" id="p-dash">
+      <div class="grid g4" id="stats">
+        <div class="box stat"><h3>SSH</h3><b>–</b><small>akun aktif</small></div>
+        <div class="box stat"><h3>VMess</h3><b>–</b><small>akun aktif</small></div>
+        <div class="box stat"><h3>VLESS</h3><b>–</b><small>akun aktif</small></div>
+        <div class="box stat"><h3>Trojan</h3><b>–</b><small>akun aktif</small></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="box"><h3>Status layanan · GET /api/status</h3><div id="svc"><div class="empty">Memuat…</div></div></div>
+        <div class="box"><h3>Info VPS · GET /api/info</h3><div class="kv" id="vps"></div></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="box"><h3>Daftar endpoint</h3>
+          <div class="tablewrap flat"><table><thead><tr><th>Method</th><th>Path</th><th class="hide-sm">Fungsi</th></tr></thead><tbody id="eptable"></tbody></table></div></div>
+        <div class="box"><h3>Contoh pemakaian</h3>
+          <div class="tabs" id="codetabs"><button class="on" data-c="curl">curl</button><button data-c="js">JavaScript</button><button data-c="php">PHP</button></div>
+          <div class="try"><pre id="code"></pre></div></div>
+      </div>
+    </section>
+
+    <!-- Endpoint explorer -->
+    <section class="page" id="p-ep">
+      <div class="split">
+        <div class="box"><h3>Endpoint</h3><div id="eplist"></div></div>
+        <div>
+          <div class="box">
+            <div class="url"><span class="m get" id="epm">GET</span><code id="epurl"></code><button class="btn" id="epsend">Kirim ▶</button></div>
+            <div class="hd">Header: <code id="ephd"></code></div>
+            <div id="epqwrap"><div class="lbl">Parameter (opsional)</div><div class="params" id="epq"></div></div>
+            <div id="epbwrap"><div class="lbl">Body (JSON)</div><textarea id="epbody" spellcheck="false"></textarea></div>
+            <div class="mt res" id="epres"><div class="placeholder">Klik <b>Kirim</b> untuk melihat respon dari server.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar akun (SSH/VMess/VLESS/Trojan) -->
+    <section class="page" id="p-acc">
+      <div class="bar">
+        <input id="accq" type="search" placeholder="Cari username…" aria-label="Cari username">
+        <button class="btn ghost sm" id="accre">Muat ulang</button>
+        <button class="btn sm" id="accnew">+ Buat akun</button>
+        <span class="sp"></span><span class="cnt" id="acccnt"></span>
+      </div>
+      <div class="box"><div class="tablewrap"><table><thead id="acchead"></thead><tbody id="accbody"></tbody></table></div><div class="empty hide" id="accempty"></div></div>
+    </section>
+
+    <!-- Buat akun -->
+    <section class="page" id="p-create">
+      <div class="grid g2">
+        <div>
+          <form class="box" id="cform">
+            <h3>Buat akun · POST /api/create</h3>
+            <div class="form">
+              <div><label for="cType">Tipe</label><select id="cType"><option value="vmess">VMess</option><option value="vless">VLESS</option><option value="trojan">Trojan</option><option value="ssh">SSH</option></select></div>
+              <div><label for="cUser">Username</label><input id="cUser" required maxlength="32" pattern="[A-Za-z0-9_]+" placeholder="budi" autocapitalize="off" spellcheck="false"></div>
+              <div><label for="cDays">Masa aktif (hari)</label><input id="cDays" type="number" min="1" max="3650" value="30" required></div>
+              <div><label for="cQuota">Kuota (GB, 0 = tanpa batas)</label><input id="cQuota" type="number" min="0" max="100000" value="0"></div>
+              <div><label for="cIp">Limit IP (0 = tanpa batas)</label><input id="cIp" type="number" min="0" max="1000" value="2"></div>
+              <div id="cPassW"><label for="cPass">Password SSH (kosong = acak)</label><input id="cPass" maxlength="64" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <div id="cErr" class="err hide" role="alert"></div>
+            <button class="btn" id="cBtn" type="submit">Buat akun</button>
+          </form>
+          <form class="box mt" id="tform">
+            <h3>Akun trial · POST /api/trial</h3>
+            <div class="form">
+              <div><label for="tType">Tipe</label><select id="tType"><option value="vmess">VMess</option><option value="vless">VLESS</option><option value="trojan">Trojan</option><option value="ssh">SSH</option></select></div>
+              <div><label for="tMin">Durasi (menit)</label><input id="tMin" type="number" min="1" max="1440" value="60" required></div>
+            </div>
+            <p class="note">Trial otomatis terhapus saat waktunya habis. Kuota 1 GB dan limit 2 IP.</p>
+            <div id="tErr" class="err hide" role="alert"></div>
+            <button class="btn ghost" id="tBtn" type="submit" style="margin-top:16px">Buat trial</button>
+          </form>
+        </div>
+        <div class="box acc" id="cres"><h3>Hasil</h3><div class="empty">Akun yang baru dibuat akan tampil di sini, lengkap dengan link-nya.</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+
+<dialog id="dlg"><div class="dh"><b id="dlgT"></b><button class="btn ghost sm" id="dlgX">Tutup</button></div><div class="db acc" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function el(tag, props) {
+  var e = document.createElement(tag), i, k, kids = Array.prototype.slice.call(arguments, 2);
+  if (props) for (k in props) {
+    var v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.forEach(function add(c) { if (Array.isArray(c)) return c.forEach(add); if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+var store = {
+  get: function (a, k) { try { return JSON.parse(window[a].getItem(k)); } catch (e) { return null; } },
+  set: function (a, k, v) { try { window[a].setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del: function (a, k) { try { window[a].removeItem(k); } catch (e) {} }
+};
+function toast(msg, kind) {
+  var t = el('div', { class: 'toast ' + (kind || ''), text: msg });
+  $('#toast').append(t);
+  setTimeout(function () { t.remove(); }, 3200);
+}
+function copy(text, label) {
+  function done() { toast((label || 'Teks') + ' disalin', 'ok'); }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+  function fallback() {
+    var ta = el('textarea', { style: 'position:fixed;opacity:0;top:0' }); ta.value = text; document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('Gagal menyalin', 'bad'); }
+    ta.remove();
+  }
+}
+function mask(k) { return k && k.length > 9 ? k.slice(0, 3) + '****' + k.slice(-6) : '••••••••'; }
+function fmtBytes(n) { return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB'; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function hlJson(text) {
+  return esc(text).replace(/("(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)/g, function (m) {
+    if (m.charAt(0) === '"') {
+      if (/:$/.test(m)) { var i = m.lastIndexOf('"'); return '<span class="k">' + m.slice(0, i + 1) + '</span>' + m.slice(i + 1); }
+      return '<span class="s">' + m + '</span>';
+    }
+    return '<span class="' + (/^(true|false|null)$/.test(m) ? 'b' : 'n') + '">' + m + '</span>';
+  });
+}
+function hlCode(text) {
+  return esc(text).split('\n').map(function (l) {
+    if (/^\s*(#|\/\/)/.test(l)) return '<span class="c">' + l + '</span>';
+    return l.replace(/(&quot;.*?&quot;|"[^"]*"|'[^']*')/g, '<span class="s">$1</span>');
+  }).join('\n');
+}
+
+/* ---------- koneksi & API ---------- */
+var S = { domain: '', port: '', key: '', base: '', authed: false };
+function setConn(domain, port, key) {
+  S.domain = String(domain).trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  S.port = String(port).trim() || '443';
+  S.key = String(key).trim();
+  var same = S.domain === location.hostname && S.port === (location.port || '443') && location.protocol === 'https:';
+  S.base = same ? '' : 'https://' + S.domain + (S.port === '443' ? '' : ':' + S.port);
+}
+function baseUrl() { return 'https://' + S.domain + (S.port === '443' ? '' : ':' + S.port); }
+function api(method, path, body) {
+  var t0 = performance.now(), opt = { method: method, headers: { 'X-API-Key': S.key }, cache: 'no-store' };
+  if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  return fetch(S.base + path, opt).then(function (res) {
+    return res.text().then(function (text) {
+      var data = null; try { data = JSON.parse(text); } catch (e) {}
+      if (res.status === 401 && S.authed) kicked();
+      return { status: res.status, statusText: res.statusText, ok: res.ok, data: data, text: text, ms: Math.round(performance.now() - t0), size: new Blob([text]).size, retry: res.headers.get('Retry-After') };
+    });
+  }, function () {
+    throw new Error('Tidak bisa terhubung ke ' + S.domain + ':' + S.port + '. Cek domain, port, dan sertifikat.');
+  });
+}
+function kicked() {
+  S.authed = false; S.key = ''; store.del('sessionStorage', 'kyt_sess'); $('#lKey').value = '';
+  var d = $('#dlg'); if (d && d.open) d.close();
+  showLogin('API key sudah diganti atau tidak berlaku lagi. Silakan masuk kembali.');
+}
+function apiErr(r) { return (r.data && r.data.error) || ('Permintaan gagal (' + r.status + ')'); }
+
+/* ---------- login ---------- */
+function showLogin(msg) {
+  $('#app').classList.remove('on'); $('#login').classList.add('on');
+  var e = $('#lErr'); if (msg) { e.textContent = msg; e.classList.remove('hide'); } else e.classList.add('hide');
+}
+function enterApp() {
+  $('#login').classList.remove('on'); $('#app').classList.add('on');
+  $('#conTxt').textContent = S.domain + ':' + S.port;
+  var h = (location.hash || '').replace('#', '');
+  go(/^(dash|ep|ssh|vmess|vless|trojan|create)$/.test(h) ? h : 'dash');
+}
+function tryLogin(domain, port, key, silent) {
+  setConn(domain, port, key);
+  return api('GET', '/api/status').then(function (r) {
+    if (r.status === 200) {
+      store.set('sessionStorage', 'kyt_sess', { d: S.domain, p: S.port, k: S.key });
+      store.set('localStorage', 'kyt_conn', { d: S.domain, p: S.port });
+      S.authed = true; enterApp(); return true;
+    }
+    if (r.status === 401) throw new Error('API key salah.');
+    if (r.status === 429) throw new Error('Terlalu banyak percobaan. Coba lagi dalam ' + (r.retry || '10') + ' detik.');
+    throw new Error(apiErr(r));
+  }).catch(function (e) { if (!silent) throw e; showLogin(); return false; });
+}
+$('#loginForm').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var b = $('#lBtn'); b.disabled = true; b.textContent = 'Memeriksa…'; $('#lErr').classList.add('hide');
+  tryLogin($('#lDomain').value, $('#lPort').value, $('#lKey').value).catch(function (e) { showLogin(e.message); })
+    .then(function () { b.disabled = false; b.textContent = 'Masuk'; });
+});
+$('#lShow').addEventListener('click', function () {
+  var i = $('#lKey'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; this.textContent = show ? 'Sembunyi' : 'Lihat';
+});
+$('#logout').addEventListener('click', function () { S.authed = false; store.del('sessionStorage', 'kyt_sess'); S.key = ''; $('#lKey').value = ''; showLogin(); });
+
+/* ---------- navigasi ---------- */
+var TITLES = { dash: 'Dashboard', ep: 'Endpoint API', ssh: 'Akun SSH', vmess: 'Akun VMess', vless: 'Akun VLESS', trojan: 'Akun Trojan', create: 'Buat akun' };
+var cur = 'dash';
+function go(p) {
+  cur = p; document.body.classList.remove('nav');
+  $$('#nav a[data-go]').forEach(function (a) { a.classList.toggle('on', a.dataset.go === p); });
+  $$('.page').forEach(function (s) { s.classList.remove('on'); });
+  var acc = /^(ssh|vmess|vless|trojan)$/.test(p);
+  $(acc ? '#p-acc' : '#p-' + p).classList.add('on');
+  $('#title').textContent = TITLES[p];
+  try { history.replaceState(null, '', '#' + p); } catch (e) {}
+  if (p === 'dash') loadDash(); else if (p === 'ep') initEp(); else if (acc) loadAcc(p);
+  window.scrollTo(0, 0);
+}
+$$('#nav a[data-go]').forEach(function (a) { a.addEventListener('click', function () { go(a.dataset.go); }); });
+$('#menubtn').addEventListener('click', function () { document.body.classList.toggle('nav'); });
+
+/* ---------- daftar endpoint ---------- */
+var EPS = [
+  { m: 'GET', p: '/api/status', d: 'Status server' },
+  { m: 'GET', p: '/api/info', d: 'Informasi VPS' },
+  { m: 'GET', p: '/api/ssh', d: 'Daftar akun SSH', q: { search: '', limit: '20' } },
+  { m: 'GET', p: '/api/vmess', d: 'Daftar akun VMess', q: { search: '', limit: '20' } },
+  { m: 'GET', p: '/api/vless', d: 'Daftar akun VLESS', q: { search: '', limit: '20' } },
+  { m: 'GET', p: '/api/trojan', d: 'Daftar akun Trojan', q: { search: '', limit: '20' } },
+  { m: 'GET', p: '/api/account', d: 'Detail akun + link', q: { type: 'vmess', user: 'contoh_user' } },
+  { m: 'POST', p: '/api/create', d: 'Buat akun VPN', body: { type: 'vmess', user: 'contoh_user', days: 30, quota: 10, ip_limit: 2 } },
+  { m: 'POST', p: '/api/trial', d: 'Buat akun trial', body: { type: 'vmess', minutes: 60 } },
+  { m: 'DELETE', p: '/api/delete', d: 'Hapus akun VPN', body: { type: 'vmess', user: 'contoh_user' } }
+];
+function mBadge(m) { return el('span', { class: 'm ' + m.toLowerCase().replace('delete', 'del'), text: m }); }
+
+/* ---------- dashboard ---------- */
+var codeTab = 'curl';
+function samples() {
+  var u = baseUrl(), k = mask(S.key);
+  return {
+    curl: '# buat akun VMess 30 hari\ncurl -X POST ' + u + '/api/create \\\n  -H "X-API-Key: ' + k + '" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"type":"vmess","user":"budi","days":30,\n       "quota":10,"ip_limit":2}\'',
+    js: '// buat akun VMess 30 hari\nconst res = await fetch("' + u + '/api/create", {\n  method: "POST",\n  headers: {\n    "X-API-Key": "' + k + '",\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ type: "vmess", user: "budi",\n    days: 30, quota: 10, ip_limit: 2 })\n});\nconsole.log(await res.json());',
+    php: '// buat akun VMess 30 hari\n$ch = curl_init("' + u + '/api/create");\ncurl_setopt_array($ch, [\n  CURLOPT_RETURNTRANSFER => true,\n  CURLOPT_POST => true,\n  CURLOPT_HTTPHEADER => [\n    "X-API-Key: ' + k + '",\n    "Content-Type: application/json"],\n  CURLOPT_POSTFIELDS => json_encode([\n    "type" => "vmess", "user" => "budi",\n    "days" => 30, "quota" => 10, "ip_limit" => 2]),\n]);\n$out = json_decode(curl_exec($ch), true);'
+  };
+}
+function drawCode() { $('#code').innerHTML = hlCode(samples()[codeTab]); }
+$('#codetabs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; codeTab = b.dataset.c;
+  $$('#codetabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawCode();
+});
+var SVC = { xray: 'Xray', nginx: 'Nginx', haproxy: 'HAProxy', ssh: 'SSH', dropbear: 'Dropbear', ws: 'WebSocket', api: 'API' };
+function loadDash() {
+  var tb = clear($('#eptable'));
+  EPS.forEach(function (e) { tb.append(el('tr', null, el('td', null, mBadge(e.m)), el('td', null, el('code', { text: e.p })), el('td', { class: 'd hide-sm', text: e.d }))); });
+  drawCode();
+  api('GET', '/api/status').then(function (r) {
+    var b = clear($('#svc'));
+    if (!r.data || !r.data.services) return b.append(el('div', { class: 'empty', text: apiErr(r) }));
+    Object.keys(SVC).forEach(function (k) {
+      var s = r.data.services[k]; if (!s) return;
+      b.append(el('div', { class: 'svc' }, el('span', { text: SVC[k] }), el('span', { class: s.active ? 'ok' : 'bad', text: '● ' + (s.active ? 'running' : s.state) })));
+    });
+  }).catch(function (e) { clear($('#svc')).append(el('div', { class: 'empty', text: e.message })); });
+  api('GET', '/api/info').then(function (r) {
+    var d = r.data; if (!d || !d.ok) return;
+    $$('#stats .box').forEach(function (b, i) { b.querySelector('b').textContent = d.accounts[['ssh', 'vmess', 'vless', 'trojan'][i]]; });
+    var kv = clear($('#vps'));
+    [['IP', d.ip, 1], ['Domain', d.domain, 1], ['ISP / Kota', [d.isp, d.city].filter(Boolean).join(' / ')], ['OS', d.os],
+     ['CPU', d.cpu_cores + ' core · load ' + (d.load || []).map(function (x) { return Number(x).toFixed(2); }).join(' ')], ['RAM', d.ram_used_mb + ' MB / ' + d.ram_total_mb + ' MB'],
+     ['Disk', d.disk && d.disk.total_gb ? d.disk.used_gb + ' GB / ' + d.disk.total_gb + ' GB' : '-'], ['Uptime', d.uptime]
+    ].forEach(function (x) { kv.append(el('span', { text: x[0] }), el('span', { class: x[2] ? 'mono' : '', text: x[1] || '-' })); });
+    $('#ver').textContent = 'API v' + d.api_version;
+  }).catch(function () {});
+}
+
+/* ---------- explorer ---------- */
+var epIdx = 7, epInit = false;
+function epPath() {
+  var e = EPS[epIdx], qs = [];
+  if (e.q) $$('#epq input:not([readonly])').forEach(function (i) { if (i.value.trim() !== '') qs.push(encodeURIComponent(i.dataset.k) + '=' + encodeURIComponent(i.value.trim())); });
+  return e.p + (qs.length ? '?' + qs.join('&') : '');
+}
+function epDraw() {
+  var e = EPS[epIdx];
+  $$('#eplist .ep').forEach(function (b, i) { b.classList.toggle('on', i === epIdx); });
+  var m = $('#epm'); m.className = 'm ' + e.m.toLowerCase().replace('delete', 'del'); m.textContent = e.m;
+  $('#ephd').textContent = 'X-API-Key: ' + mask(S.key) + (e.m !== 'GET' ? ' · Content-Type: application/json' : '') + '  (otomatis dari login)';
+  var q = clear($('#epq')); $('#epqwrap').classList.toggle('hide', !e.q);
+  if (e.q) Object.keys(e.q).forEach(function (k) {
+    q.append(el('span', { text: k }), el('input', { 'data-k': k, value: e.q[k], 'aria-label': k, spellcheck: 'false', oninput: epUrl }));
+  });
+  $('#epbwrap').classList.toggle('hide', !e.body);
+  if (e.body) $('#epbody').value = JSON.stringify(e.body, null, 2);
+  epUrl();
+  clear($('#epres')).append(el('div', { class: 'placeholder' }, 'Klik ', el('b', { text: 'Kirim' }), ' untuk melihat respon dari server.'));
+}
+function epUrl() { $('#epurl').textContent = baseUrl() + epPath(); }
+function initEp() {
+  if (!epInit) {
+    epInit = true;
+    var l = $('#eplist');
+    EPS.forEach(function (e, i) { l.append(el('button', { class: 'ep', type: 'button', onclick: function () { epIdx = i; epDraw(); } }, mBadge(e.m), el('code', { text: e.p }))); });
+    $('#epsend').addEventListener('click', epSend);
+  }
+  epDraw();
+}
+function epSend() {
+  var e = EPS[epIdx], body;
+  if (e.body) {
+    try { body = JSON.parse($('#epbody').value); } catch (x) { return toast('Body bukan JSON yang valid', 'bad'); }
+    if (e.m === 'DELETE' && !confirm('Ini akan benar-benar menghapus akun ' + (body.user || '') + ' (' + (body.type || '') + ') di server. Lanjutkan?')) return;
+  }
+  var b = $('#epsend'); b.disabled = true; b.textContent = 'Mengirim…';
+  api(e.m, epPath(), body).then(function (r) {
+    var pretty = r.data ? JSON.stringify(r.data, null, 2) : r.text;
+    var cls = r.status < 300 ? '' : r.status < 500 ? ' warn' : ' bad';
+    var res = clear($('#epres'));
+    res.append(el('div', { class: 'rh' }, el('span', { class: 'st' + cls, text: r.status + ' ' + (r.statusText || '') }), el('span', { text: r.ms + ' ms' }), el('span', { text: fmtBytes(r.size) }),
+      el('span', { class: 'r' }, el('button', { type: 'button', onclick: function () { copy(pretty, 'Respon'); } }, 'Salin'), el('button', { type: 'button', onclick: function () {
+        var a = el('a', { href: URL.createObjectURL(new Blob([pretty], { type: 'application/json' })), download: 'respon.json' }); document.body.append(a); a.click(); a.remove(); } }, 'Unduh JSON'))));
+    var pre = el('pre'); pre.innerHTML = r.data ? hlJson(pretty) : esc(pretty); res.append(pre);
+  }).catch(function (x) { clear($('#epres')).append(el('div', { class: 'placeholder bad', text: x.message })); })
+    .then(function () { b.disabled = false; b.textContent = 'Kirim ▶'; });
+}
+
+/* ---------- daftar akun ---------- */
+var accType = 'ssh', accData = [];
+function badge(st) { return el('span', { class: 'badge ' + (st === 'active' ? 'ok' : st === 'locked' ? 'warn' : 'bad'), text: st }); }
+function loadAcc(t) {
+  accType = t; $('#accq').value = '';
+  var h = clear($('#acchead')), cols = ['Username', 'Expired', 'Sisa'].concat(t === 'ssh' ? [] : ['Kuota']).concat(['Limit IP', 'Status', '']);
+  h.append(el('tr', null, cols.map(function (c) { return el('th', { text: c }); })));
+  clear($('#accbody')).append(el('tr', null, el('td', { colspan: cols.length, class: 'empty', text: 'Memuat…' })));
+  api('GET', '/api/' + t + '?limit=1000').then(function (r) {
+    if (!r.data || !r.data.ok) { toast(apiErr(r), 'bad'); accData = []; } else accData = r.data.data;
+    accDraw();
+  }).catch(function (e) { toast(e.message, 'bad'); });
+}
+function accDraw() {
+  var q = $('#accq').value.trim().toLowerCase(), t = accType, b = clear($('#accbody'));
+  var rows = accData.filter(function (a) { return !q || a.user.toLowerCase().indexOf(q) >= 0; });
+  $('#acccnt').textContent = rows.length + ' akun';
+  var e = $('#accempty'); e.classList.toggle('hide', rows.length > 0);
+  e.textContent = accData.length ? 'Tidak ada akun yang cocok.' : 'Belum ada akun ' + TITLES[t].replace('Akun ', '') + '.';
+  rows.forEach(function (a) {
+    var left = a.days_left == null ? '-' : a.days_left + ' hari';
+    var tds = [
+      el('td', null, el('b', { text: a.user }), a.trial ? [' ', el('span', { class: 'badge info', text: 'TRIAL' })] : null),
+      el('td', { class: 'mono', text: a.expired || '-' }), el('td', { class: 'd', text: left })];
+    if (t !== 'ssh') tds.push(el('td', { class: 'd', text: (a.used_gb || 0) + ' / ' + (a.quota_gb ? a.quota_gb + ' GB' : '∞') }));
+    tds.push(el('td', { class: 'd', text: a.ip_limit ? a.ip_limit : '∞' }), el('td', null, badge(a.status)),
+      el('td', null, el('div', { class: 'acts' },
+        el('button', { class: 'btn ghost sm', type: 'button', onclick: function () { showDetail(t, a.user); } }, 'Lihat'),
+        el('button', { class: 'btn danger sm', type: 'button', onclick: function () { delAcc(t, a.user); } }, 'Hapus'))));
+    b.append(el('tr', null, tds));
+  });
+}
+$('#accq').addEventListener('input', accDraw);
+$('#accre').addEventListener('click', function () { loadAcc(accType); });
+$('#accnew').addEventListener('click', function () { $('#cType').value = accType; syncType(); go('create'); });
+function delAcc(t, u) {
+  if (!confirm('Hapus akun ' + u + ' (' + t.toUpperCase() + ')?\nAkun akan langsung terputus dan tidak bisa dibatalkan.')) return;
+  api('DELETE', '/api/delete', { type: t, user: u }).then(function (r) {
+    if (r.status === 200) { toast('Akun ' + u + ' dihapus', 'ok'); loadAcc(t); } else toast(apiErr(r), 'bad');
+  }).catch(function (e) { toast(e.message, 'bad'); });
+}
+
+/* ---------- kartu akun ---------- */
+function accText(d) {
+  var L = ['=== ' + String(d.type).toUpperCase() + ' ===', 'Username : ' + d.user];
+  if (d.password) L.push('Password : ' + d.password);
+  if (d.uuid) L.push('UUID     : ' + d.uuid);
+  L.push('Domain   : ' + d.domain, 'Expired  : ' + d.expired);
+  if (d.type !== 'ssh') L.push('Kuota    : ' + (d.quota_gb ? d.quota_gb + ' GB' : 'Unlimited'));
+  L.push('Limit IP : ' + (d.ip_limit ? d.ip_limit + ' IP' : 'Tanpa batas'));
+  if (d.link_tls) L.push('', 'Link TLS:', d.link_tls, '', 'Link Non-TLS:', d.link_nontls, '', 'Link gRPC:', d.link_grpc);
+  if (d.ssh_ws) L.push('', 'SSH WS : ' + d.ssh_ws, 'SSH SSL: ' + d.ssh_ssl, 'SSH UDP: ' + d.ssh_udp);
+  if (d.page) L.push('', 'Detail: ' + d.page);
+  return L.join('\n');
+}
+function accCard(d) {
+  var box = el('div'), rows = [];
+  function add(k, v, mono) { if (v != null && v !== '') rows.push([k, String(v), mono]); }
+  add('Tipe', String(d.type).toUpperCase()); add('Username', d.user, 1); add('Password', d.password, 1); add('UUID', d.uuid, 1); add('Domain', d.domain, 1);
+  add('Expired', d.expired + (d.days_left != null ? ' (' + d.days_left + ' hari lagi)' : ''));
+  if (d.type !== 'ssh') add('Kuota', d.quota_gb ? d.quota_gb + ' GB' : 'Unlimited');
+  add('Limit IP', d.ip_limit ? d.ip_limit + ' IP' : 'Tanpa batas');
+  if (d.trial && d.expires_at) add('Trial habis', d.expires_at.replace('T', ' '));
+  rows.forEach(function (r) {
+    box.append(el('div', { class: 'kvr' }, el('span', { text: r[0] }), el('code', { class: r[2] ? 'mono' : '', text: r[1] }),
+      r[2] ? el('button', { class: 'cp', type: 'button', onclick: function () { copy(r[1], r[0]); } }, 'Salin') : el('span')));
+  });
+  [['Link TLS', d.link_tls], ['Link Non-TLS', d.link_nontls], ['Link gRPC', d.link_grpc], ['SSH WebSocket', d.ssh_ws], ['SSH SSL', d.ssh_ssl], ['SSH UDP', d.ssh_udp], ['Halaman detail', d.page]].forEach(function (l) {
+    if (!l[1]) return;
+    box.append(el('div', { class: 'link' }, el('div', { class: 't' }, el('span', { text: l[0] }), el('button', { class: 'cp', type: 'button', onclick: function () { copy(l[1], l[0]); } }, 'Salin')), el('code', { text: l[1] })));
+  });
+  box.append(el('div', { class: 'bar mt', style: 'margin-bottom:0' }, el('button', { class: 'btn sm', type: 'button', onclick: function () { copy(accText(d), 'Info akun'); } }, 'Salin semua info akun')));
+  return box;
+}
+function showDetail(t, u) {
+  api('GET', '/api/account?type=' + encodeURIComponent(t) + '&user=' + encodeURIComponent(u)).then(function (r) {
+    if (!r.data || !r.data.ok) return toast(apiErr(r), 'bad');
+    $('#dlgT').textContent = t.toUpperCase() + ' · ' + u;
+    clear($('#dlgB')).append(accCard(r.data)); clear($('#dlgF'));
+    if (!$('#dlg').open) $('#dlg').showModal();
+  }).catch(function (e) { toast(e.message, 'bad'); });
+}
+$('#dlgX').addEventListener('click', function () { $('#dlg').close(); });
+$('#dlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
+/* ---------- buat akun / trial ---------- */
+function syncType() {
+  var ssh = $('#cType').value === 'ssh';
+  $('#cPassW').classList.toggle('hide', !ssh); $('#cQuota').disabled = ssh;
+}
+$('#cType').addEventListener('change', syncType);
+function showRes(d) {
+  var r = $('#cres'); clear(r).append(el('h3', { text: (d.trial ? 'Trial dibuat' : 'Akun dibuat') + ' · ' + String(d.type).toUpperCase() }), accCard(d));
+  if (window.innerWidth < 900) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function submitting(btn, on, txt) { btn.disabled = on; if (on) { btn.dataset.t = btn.textContent; btn.textContent = txt; } else btn.textContent = btn.dataset.t || btn.textContent; }
+$('#cform').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var t = $('#cType').value, body = { type: t, user: $('#cUser').value.trim(), days: +$('#cDays').value, ip_limit: +$('#cIp').value };
+  if (t === 'ssh') { if ($('#cPass').value.trim()) body.password = $('#cPass').value.trim(); } else body.quota = +$('#cQuota').value;
+  var err = $('#cErr'), b = $('#cBtn'); err.classList.add('hide'); submitting(b, true, 'Membuat…');
+  api('POST', '/api/create', body).then(function (r) {
+    if (r.status === 201) { showRes(r.data); toast('Akun ' + body.user + ' dibuat', 'ok'); $('#cUser').value = ''; $('#cPass').value = ''; }
+    else { err.textContent = apiErr(r); err.classList.remove('hide'); }
+  }).catch(function (e) { err.textContent = e.message; err.classList.remove('hide'); }).then(function () { submitting(b, false); });
+});
+$('#tform').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var err = $('#tErr'), b = $('#tBtn'); err.classList.add('hide'); submitting(b, true, 'Membuat…');
+  api('POST', '/api/trial', { type: $('#tType').value, minutes: +$('#tMin').value }).then(function (r) {
+    if (r.status === 201) { showRes(r.data); toast('Trial dibuat', 'ok'); }
+    else { err.textContent = apiErr(r); err.classList.remove('hide'); }
+  }).catch(function (e) { err.textContent = e.message; err.classList.remove('hide'); }).then(function () { submitting(b, false); });
+});
+
+/* ---------- start ---------- */
+var saved = store.get('localStorage', 'kyt_conn');
+$('#lDomain').value = (saved && saved.d) || location.hostname || '';
+$('#lPort').value = (saved && saved.p) || location.port || '2096';
+syncType();
+var sess = store.get('sessionStorage', 'kyt_sess');
+if (sess && sess.k) tryLogin(sess.d, sess.p, sess.k, true); else showLogin();
+})();
+</script>
+</body>
+</html>
