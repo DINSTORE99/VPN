@@ -1,7 +1,8 @@
 #!/bin/bash
 REPO="https://raw.githubusercontent.com/DINSTORE99/VPN/main"
 ERRF="/tmp/update.err"
-rm -f "$ERRF"
+ERRF2="/tmp/update-api.err"
+rm -f "$ERRF" "$ERRF2"
 clear
 fun_bar() {
     CMD[0]="$1"
@@ -53,6 +54,14 @@ res1() {
     cd /
     rm -rf "$TMP"
 }
+res2() {
+    local TMP
+    TMP=$(mktemp -d) || { echo "gagal membuat folder sementara" > "$ERRF2"; return 1; }
+    wget -q -O "$TMP/install.sh" "$REPO/Api/install.sh"
+    if [ ! -s "$TMP/install.sh" ]; then echo "gagal mengunduh $REPO/Api/install.sh" > "$ERRF2"; rm -rf "$TMP"; return 1; fi
+    REPO="$REPO" bash "$TMP/install.sh" 2> "$ERRF2"
+    rm -rf "$TMP"
+}
 clear
 echo -e "\033[38;5;46m╭─────────────────────────────────────────────────╮\033[0m"
 echo -e "\033[38;5;46m│\033[0m\033[1;97m                 UPDATE SCRIPT                   \033[0m\033[38;5;46m│\033[0m"
@@ -65,6 +74,18 @@ if [ -s "$ERRF" ]; then
     echo -e "  \033[91;1mUPDATE GAGAL:\033[0m $(cat "$ERRF")"
     echo -e "  \033[0;33mMenu yang lama tidak diubah.\033[0m"
     exit 1
+fi
+HAD_API=0
+[ -f /etc/systemd/system/kyt-api.service ] && HAD_API=1
+echo -e "  \033[1;93m update api service\033[1;37m"
+fun_bar 'res2'
+if [ -s "$ERRF2" ]; then
+    echo -e ""
+    echo -e "  \033[91;1mAPI GAGAL DIPASANG:\033[0m $(cat "$ERRF2")"
+    echo -e "  \033[0;33mMenu sudah diperbarui, layanan VPN tidak terpengaruh.\033[0m"
+elif [ "$HAD_API" = 0 ] && command -v apikey >/dev/null 2>&1; then
+    echo -e ""
+    apikey
 fi
 echo -e "\033[38;5;46m───────────────────────────────────────────────────\033[0m"
 echo -e ""
