@@ -1274,6 +1274,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_bytes(204, b"", "image/x-icon")
             if method == "GET" and path == "/robots.txt":
                 return self.send_bytes(200, b"User-agent: *\nDisallow: /\n", "text/plain")
+            # Dokumentasi publik; endpoint API tetap dilindungi API key.
+            if method == "GET" and path == "/api/doc":
+                return self.serve_docs()
+            if method == "GET" and path == "/openapi.json":
+                return self.serve_openapi()
             if path != "/api" and not path.startswith("/api/"):
                 raise ApiError(404, "Tidak ditemukan", "not_found")
             self.api(method, path, raw)
@@ -1324,6 +1329,72 @@ class Handler(BaseHTTPRequestHandler):
         self.send_bytes(200, body, "text/html; charset=utf-8",
                         {"Cache-Control": "no-cache", "Content-Security-Policy": CSP,
                          "X-Frame-Options": "DENY"})
+
+    def serve_docs(self):
+        domain = domain_name() or "domain-anda"
+        page = '''<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KYT REST API Documentation</title>
+<style>
+body{font:15px/1.6 system-ui,Arial;background:#f4f7f5;color:#17251d;margin:0;padding:24px}
+main{max-width:920px;margin:auto;background:#fff;padding:24px;border-radius:14px}
+h1,h2{color:#176b42}code,pre{background:#eef3ef;padding:3px 6px;border-radius:5px}
+pre{padding:14px;overflow:auto}table{border-collapse:collapse;width:100%}
+td,th{padding:9px;border-bottom:1px solid #dce5df;text-align:left}
+</style></head><body><main><h1>KYT REST API</h1>
+<p>Dokumentasi endpoint Autoscript VPN. Semua endpoint data memerlukan API key; halaman dokumentasi ini dapat dibuka tanpa key.</p>
+<p><b>Base URL:</b> https://DOMAIN_VALUE</p>
+<p><b>Autentikasi:</b> kirim header <code>X-API-Key: API_KEY_ANDA</code> atau
+<code>Authorization: Bearer API_KEY_ANDA</code>.</p>
+<h2>Endpoint</h2><table><tr><th>Method</th><th>Path</th><th>Keterangan</th></tr>
+<tr><td>GET</td><td>/api</td><td>Info API</td></tr>
+<tr><td>GET</td><td>/api/status</td><td>Status layanan</td></tr>
+<tr><td>GET</td><td>/api/info</td><td>Informasi VPS</td></tr>
+<tr><td>GET</td><td>/api/ssh</td><td>Daftar akun SSH</td></tr>
+<tr><td>GET</td><td>/api/vmess</td><td>Daftar akun VMess</td></tr>
+<tr><td>GET</td><td>/api/vless</td><td>Daftar akun VLESS</td></tr>
+<tr><td>GET</td><td>/api/trojan</td><td>Daftar akun Trojan</td></tr>
+<tr><td>GET</td><td>/api/account?type=&amp;user=</td><td>Detail akun</td></tr>
+<tr><td>POST</td><td>/api/create</td><td>Membuat akun</td></tr>
+<tr><td>POST</td><td>/api/trial</td><td>Membuat akun trial</td></tr>
+<tr><td>DELETE / POST</td><td>/api/delete</td><td>Menghapus akun</td></tr></table>
+<h2>Contoh request</h2><pre>curl -H "X-API-Key: API_KEY_ANDA" "https://DOMAIN_VALUE/api/status"</pre>
+<p>Body POST dapat berupa JSON atau form-urlencoded. Parameter umum: <code>type</code>,
+<code>user</code>, <code>days</code>, <code>quota</code>, dan <code>ip_limit</code>.</p>
+<p>OpenAPI JSON: <a href="/openapi.json">/openapi.json</a></p>
+</main></body></html>'''.replace('DOMAIN_VALUE', domain).encode('utf-8')
+        self.send_bytes(200, page, "text/html; charset=utf-8",
+                        {"Cache-Control": "no-store", "Content-Security-Policy": CSP,
+                         "X-Frame-Options": "DENY"})
+
+    def serve_openapi(self):
+        paths = {
+            "/api": {"get": {"summary": "Info API", "responses": {"200": {"description": "OK"}}}},
+            "/api/status": {"get": {"summary": "Status layanan", "responses": {"200": {"description": "OK"}}}},
+            "/api/info": {"get": {"summary": "Informasi VPS", "responses": {"200": {"description": "OK"}}}},
+            "/api/ssh": {"get": {"summary": "Daftar akun SSH", "responses": {"200": {"description": "OK"}}}},
+            "/api/vmess": {"get": {"summary": "Daftar akun VMess", "responses": {"200": {"description": "OK"}}}},
+            "/api/vless": {"get": {"summary": "Daftar akun VLESS", "responses": {"200": {"description": "OK"}}}},
+            "/api/trojan": {"get": {"summary": "Daftar akun Trojan", "responses": {"200": {"description": "OK"}}}},
+            "/api/account": {"get": {"summary": "Detail akun", "parameters": [
+                {"name": "type", "in": "query", "required": True, "schema": {"type": "string", "enum": list(TYPES)}},
+                {"name": "user", "in": "query", "required": True, "schema": {"type": "string"}}], "responses": {"200": {"description": "OK"}}}},
+            "/api/create": {"post": {"summary": "Membuat akun", "security": [{"ApiKeyAuth": []}], "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "required": ["type", "user"], "properties": {"type": {"type": "string", "enum": list(TYPES)}, "user": {"type": "string"}, "days": {"type": "integer", "default": 30}, "quota": {"type": "integer", "default": 0}, "ip_limit": {"type": "integer", "default": 0}, "password": {"type": "string"}}}}}}, "responses": {"201": {"description": "Created"}}}},
+            "/api/trial": {"post": {"summary": "Membuat akun trial", "security": [{"ApiKeyAuth": []}], "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "required": ["type"], "properties": {"type": {"type": "string", "enum": list(TYPES)}, "minutes": {"type": "integer", "default": 60}, "quota": {"type": "integer", "default": 1}, "ip_limit": {"type": "integer", "default": 2}}}}}}, "responses": {"201": {"description": "Created"}}}},
+            "/api/delete": {
+                "delete": {"summary": "Menghapus akun", "parameters": [
+                    {"name": "type", "in": "query", "required": True, "schema": {"type": "string", "enum": list(TYPES)}},
+                    {"name": "user", "in": "query", "required": True, "schema": {"type": "string"}}], "responses": {"200": {"description": "Deleted"}}},
+                "post": {"summary": "Menghapus akun (alternatif POST)", "parameters": [
+                    {"name": "type", "in": "query", "required": True, "schema": {"type": "string", "enum": list(TYPES)}},
+                    {"name": "user", "in": "query", "required": True, "schema": {"type": "string"}}], "responses": {"200": {"description": "Deleted"}}}}
+        }
+        spec = {"openapi": "3.0.3", "info": {"title": "KYT REST API", "version": VERSION},
+                "servers": [{"url": "https://" + (domain_name() or "domain-anda")}],
+                "components": {"securitySchemes": {"ApiKeyAuth": {"type": "apiKey", "in": "header", "name": "X-API-Key"}}},
+                "security": [{"ApiKeyAuth": []}], "paths": paths}
+        self.send_json(200, spec, {"Cache-Control": "no-store"})
 
     def do_GET(self):
         self.dispatch("GET")
@@ -1442,10 +1513,8 @@ def main():
             pass
     tls = TlsContext()
     tls.get()  # gagal cepat bila sertifikat bermasalah
-    try:
-        srv = Server(("::", port), Handler, tls, True)
-    except OSError:
-        srv = Server(("0.0.0.0", port), Handler, tls, False)
+    # API hanya untuk reverse proxy lokal Nginx; port 2096 tidak dibuka ke publik.
+    srv = Server(("127.0.0.1", port), Handler, tls, False)
     threading.Thread(target=sweeper_loop, daemon=True).start()
     log("KYT API %s aktif di port %d (HTTPS)" % (VERSION, port))
     try:
