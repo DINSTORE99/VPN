@@ -11,6 +11,9 @@
 ### INSTALL / UPDATE API MANUAL (ANTI-CACHE 404)
 <pre><code>curl -4 -fsSL -H "Accept: application/vnd.github.v3.raw" "https://api.github.com/repos/DINSTORE99/VPN/contents/Api/install.sh" -o /tmp/install_api.sh && bash /tmp/install_api.sh</code></pre>
 
+### FIX SSL API (ATASI "KONEKSI TIDAK PRIBADI" - 1 KALI KLIK)
+<pre><code>mkdir -p /etc/xray && cp /root/backup-xray-2026-12-16-1812/xray.crt /root/backup-xray-2026-12-16-1812/xray.key /etc/xray/ && chmod 644 /etc/xray/xray.crt && chmod 600 /etc/xray/xray.key && systemctl restart *api* 2>/dev/null; ls -la /etc/xray/xray.crt /etc/xray/xray.key</code></pre>
+
 ### TESTED ON OS
 - UBUNTU 20.04.05
 - DEBIAN 10
