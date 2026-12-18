@@ -79,18 +79,17 @@ if [ ! -s "$KEY_FILE" ]; then
 fi
 chmod 600 "$KEY_FILE"
 
-# ---- 5. port (default 2096, cari yang kosong bila bentrok) ---------------
-#      8443 sengaja dihindari: dipakai NoobzVPN (TCP_SSL) di script ini.
+# ---- 5. port internal API -------------------------------------------------
+# Reverse proxy Nginx diarahkan ke 127.0.0.1:2096; port harus tetap ini.
 port_busy() { ss -ltn "sport = :$1" 2>/dev/null | tail -n +2 | grep -q .; }
-if [ ! -s "$PORT_FILE" ]; then
-  PORT=2096
-  for p in 2096 2087 2083 2053 8444 8445 9443 7443; do
-    if ! port_busy "$p"; then PORT=$p; break; fi
-  done
-  echo "$PORT" > "$PORT_FILE"
+PORT=2096
+if port_busy "$PORT"; then
+  OLD_PORT=$(tr -d ' \r\n' < "$PORT_FILE" 2>/dev/null || true)
+  if [ "$OLD_PORT" != "$PORT" ] || ! systemctl is-active --quiet "$SVC" 2>/dev/null; then
+    fail "port 2096 sedang dipakai layanan lain; kosongkan port tersebut sebelum memasang KYT API"
+  fi
 fi
-PORT=$(tr -d ' \r\n' < "$PORT_FILE")
-case "$PORT" in ''|*[!0-9]*) echo 2096 > "$PORT_FILE"; PORT=2096;; esac
+printf '%s\n' "$PORT" > "$PORT_FILE"
 
 # ---- 6. service systemd --------------------------------------------------
 EXISTED=0
@@ -132,5 +131,13 @@ if systemctl is-enabled --quiet "$SVC" 2>/dev/null; then
     if ss -ltn "sport = :$PORT" 2>/dev/null | tail -n +2 | grep -q LISTEN; then ok=1; break; fi
   done
   [ "$ok" = 1 ] || fail "service $SVC belum aktif di port $PORT. Cek: journalctl -u $SVC -n 30 --no-pager"
+fi
+
+# ---- 8. validasi dan muat ulang Nginx ------------------------------------
+if command -v nginx >/dev/null 2>&1; then
+  nginx -t || fail "konfigurasi Nginx tidak valid; periksa file konfigurasi sebelum reload"
+  systemctl reload nginx || fail "gagal reload Nginx"
+else
+  echo "PERINGATAN: Nginx tidak ditemukan; reverse proxy API belum dapat diaktifkan" >&2
 fi
 exit 0
