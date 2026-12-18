@@ -799,6 +799,18 @@ cp m-noobz /usr/local/sbin
 rm m-noobz*
 chmod +x /usr/local/sbin/m-noobz
 }
+function install_api(){
+clear
+print_install "Memasang REST API & Web Panel"
+wget -q -O /root/api-install.sh "${REPO}Api/install.sh"
+if [ -s /root/api-install.sh ] && REPO="${REPO}" bash /root/api-install.sh; then
+print_success "REST API & Web Panel"
+else
+echo -e "${RED} REST API gagal dipasang (VPN tetap normal). Pasang nanti lewat menu 8 UPDATE SCRIPT.${FONT}"
+sleep 4
+fi
+rm -f /root/api-install.sh
+}
 function profile(){
 clear
 cat >/root/.profile <<EOF
@@ -929,6 +941,7 @@ ins_restart
 menu
 profile
 enable_services
+install_api
 restart_system
 }
 instal
@@ -955,7 +968,11 @@ echo -e "\033[93;1m Wait inn 4 sec...\033[0m"
 sleep 4
 clear
 echo ""
-echo ""
+if [ -s /etc/kyt/api.key ] && command -v apikey >/dev/null 2>&1; then
+apikey
+else
+echo -e "\033[93;1m REST API belum aktif. Pasang lewat menu 8 (UPDATE SCRIPT) setelah reboot.\033[0m"
+fi
 echo ""
 read -p "Press [ Enter ]  TO REBOOT"
 clear
